@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domeworks Time Tracker</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#fff; --ink:#1e293b; --muted:#64748b;
+    --line:#e2e8f0; --brand:#0d6efd; --brand-dark:#0a58ca;
+    --ok:#15803d; --bad:#b91c1c; --soft:#f8fafc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--ink)}
+  header{background:#0f172a;color:#fff;padding:0 20px}
+  header .bar{max-width:1150px;margin:0 auto;display:flex;align-items:center;
+       gap:16px;min-height:58px;flex-wrap:wrap}
+  .logo{font-weight:700;font-size:17px;letter-spacing:.3px}
+  .logo span{color:#7dd3fc}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-items:center}
+  nav button{background:none;border:0;color:#cbd5e1;padding:8px 12px;
+       border-radius:7px;font:inherit;font-size:14px;cursor:pointer}
+  nav button:hover{background:#1e293b;color:#fff}
+  nav button.on{background:var(--brand);color:#fff}
+  nav button.out{color:#fca5a5}
+  .who{font-size:13px;color:#94a3b8;padding-left:6px}
+  main{max-width:1150px;margin:0 auto;padding:24px 20px 70px}
+  h1{font-size:23px;margin:0 0 4px}
+  h2{font-size:17px;margin:26px 0 10px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+       padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .grid{display:grid;gap:16px}
+  @media(min-width:780px){.g2{grid-template-columns:1fr 1fr}
+    .g4{grid-template-columns:repeat(4,1fr)}}
+  label{display:block;font-size:13px;font-weight:600;color:#334155;margin:0 0 5px}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;
+       border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;
+       border-color:var(--brand)}
+  .row{display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:720px){.row.c2{grid-template-columns:1fr 1fr}
+    .row.c3{grid-template-columns:1fr 1fr 1fr}
+    .row.c4{grid-template-columns:repeat(4,1fr)}}
+  button.btn{display:inline-block;background:var(--brand);color:#fff;border:0;
+       padding:10px 17px;border-radius:8px;font:inherit;font-weight:600;
+       cursor:pointer}
+  button.btn:hover{background:var(--brand-dark)}
+  button.btn.sec{background:#e2e8f0;color:#1e293b}
+  button.btn.sec:hover{background:#cbd5e1}
+  button.btn.danger{background:#fee2e2;color:var(--bad)}
+  button.btn.sm{padding:5px 11px;font-size:13px}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;
+     color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;
+     white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+  tbody tr:hover td{background:var(--soft)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;
+        font-weight:600;background:#e0e7ff;color:#3730a3;white-space:nowrap}
+  .pill.ok{background:#dcfce7;color:var(--ok)}
+  .pill.off{background:#f1f5f9;color:var(--muted)}
+  .flash{padding:11px 14px;border-radius:9px;margin-bottom:16px;font-size:14px;
+         border:1px solid}
+  .flash.ok{background:#f0fdf4;border-color:#bbf7d0;color:var(--ok)}
+  .flash.err{background:#fef2f2;border-color:#fecaca;color:var(--bad)}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.04em;
+       color:var(--muted);font-weight:600}
+  .stat .v{font-size:26px;font-weight:700;margin-top:4px}
+  .bar-wrap{background:#eef2f7;border-radius:6px;height:9px;overflow:hidden;
+       min-width:70px}
+  .bar{background:var(--brand);height:100%}
+  .rank{font-weight:700;color:var(--muted);display:inline-block;min-width:22px}
+  .empty{color:var(--muted);font-size:14px;padding:12px 0}
+  .help{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sep{border:0;border-top:1px solid var(--line);margin:18px 0}
+  .login{max-width:390px;margin:60px auto}
+  #app{display:none}
+  footer{max-width:1150px;margin:0 auto;padding:0 20px 40px;color:var(--muted);
+       font-size:12.5px}
+  kbd{background:#eef2f7;border:1px solid var(--line);border-bottom-width:2px;
+      border-radius:5px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="card">
+    <h1>Domeworks Time Tracker</h1>
+    <p class="sub">Sign in to log your project time.</p>
+    <div id="loginmsg"></div>
+    <label for="lu">Username</label>
+    <input id="lu" autocomplete="username" style="margin-bottom:14px">
+    <label for="lp">Password</label>
+    <input id="lp" type="password" autocomplete="current-password"
+           style="margin-bottom:18px">
+    <button class="btn" style="width:100%" onclick="doLogin()">Sign in</button>
+    <p class="help">Accounts — any username below, password
+      <kbd>domeworks</kbd>:</p>
+    <p class="help" id="acclist"></p>
+    <p class="help" id="errnote" style="display:none;color:#b91c1c"></p>
+  </div>
+</div>
+
+<div id="app">
+<header>
+  <div class="bar">
+    <div class="logo">Domeworks<span>·</span>Time</div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main>
+  <div id="flash"></div>
+  <div id="view"></div>
+</main>
+<footer>Domeworks Time Tracker · single-file version · records are saved in this
+  browser</footer>
+</div>
+
+<script>
+
+"use strict";
+
+const SEED = {"users": [{"username": "doadmin", "name": "Domie Nazareno", "role": "admin", "rate": 0.0}], "projects": [], "activities": [{"id": "A1", "name": "Design"}, {"id": "A2", "name": "Assembly"}, {"id": "A3", "name": "Programming"}, {"id": "A4", "name": "Wiring"}, {"id": "A5", "name": "Panel Building"}, {"id": "A6", "name": "Testing / Commissioning"}, {"id": "A7", "name": "Installation"}, {"id": "A8", "name": "Documentation"}, {"id": "A9", "name": "Site Visit"}, {"id": "A10", "name": "Meeting"}, {"id": "A11", "name": "Troubleshooting"}, {"id": "A12", "name": "PLC / HMI"}, {"id": "A13", "name": "Robotics"}, {"id": "A14", "name": "Procurement / Sourcing"}, {"id": "A15", "name": "Training"}, {"id": "A16", "name": "Other"}], "entries": []};
+const STORE_KEY = "domeworks.time.v2";
+const SESSION_KEY = "domeworks.session.v2";
+const PW = "domeworks";
+
+let DB = null;
+let ME = null;
+let TAB = "dash";
+
+/* ------------------------------------------------------------- storage -- */
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !d.users || !d.entries || !d.projects) return null;
+    return d;
+  } catch (e) { return null; }
+}
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch (e) { flash("Could not save to this browser's storage.", "err"); }
+}
+
+function freshDB() {
+  const d = JSON.parse(JSON.stringify(SEED));
+  d.nextId = 1 + Math.max.apply(null, d.entries.map(e => e.id).concat([0]));
+  d.passwords = {};
+  d.users.forEach(u => { d.passwords[u.username] = PW; });
+  return d;
+}
+
+/* ------------------------------------------------------------- helpers -- */
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function n2(v) { return (Math.round(Number(v) * 100) / 100).toFixed(2); }
+function pad(x) { return String(x).padStart(2, "0"); }
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function addDays(iso, n) {
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function weekday(iso) {
+  return new Date(iso + "T00:00:00").toLocaleDateString(undefined,
+    {weekday: "short", day: "numeric", month: "short"});
+}
+function flash(msg, kind) {
+  const el = document.getElementById("flash");
+  el.innerHTML = "<div class=\"flash " + (kind || "ok") + "\">" +
+                 esc(msg) + "</div>";
+  window.setTimeout(function () { el.innerHTML = ""; }, 4500);
+}
+function userBy(un) { return DB.users.find(u => u.username === un); }
+function projBy(code) { return DB.projects.find(p => p.code === code); }
+function fmtH(v) { return n2(v) + " h"; }
+
+/* --------------------------------------------------------------- login -- */
+
+function doLogin() {
+  const u = document.getElementById("lu").value.trim().toLowerCase();
+  const p = document.getElementById("lp").value;
+  const msg = document.getElementById("loginmsg");
+  const user = DB.users.find(x => x.username === u);
+  const ok = user && DB.passwords[u] === p;
+  if (!ok) {
+    msg.innerHTML = "<div class=\"flash err\">Wrong username or password. " +
+      "Try <b>doadmin</b> with <b>domeworks</b>.</div>";
+    return;
+  }
+  ME = user.username;
+  try { sessionStorage.setItem(SESSION_KEY, ME); } catch (e) {}
+  msg.innerHTML = "";
+  showApp();
+}
+
+function logout() {
+  ME = null;
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login").style.display = "block";
+  document.getElementById("lp").value = "";
+}
+
+function showApp() {
+  document.getElementById("login").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  render();
+}
+
+/* -------------------------------------------------------------- render -- */
+
+const TABS = [
+  ["dash",     "Dashboard"],
+  ["log",      "Log Time"],
+  ["mine",     "My Entries"],
+  ["numbers",  "Numbers"],
+  ["people",   "People",     "admin"],
+  ["projects", "Projects",   "admin"],
+  ["acts",     "Activities", "admin"],
+  ["backup",   "Backup",     "admin"]
+];
+
+function renderNav() {
+  const me = userBy(ME);
+  let h = "";
+  TABS.forEach(function (t) {
+    if (t[2] === "admin" && me.role !== "admin") return;
+    h += "<button class=\"" + (TAB === t[0] ? "on" : "") +
+         "\" onclick=\"go('" + t[0] + "')\">" + t[1] + "</button>";
+  });
+  h += "<span class=\"who\">" + esc(me.name) + "</span>";
+  h += "<button class=\"out\" onclick=\"logout()\">Sign out</button>";
+  document.getElementById("nav").innerHTML = h;
+}
+
+function go(tab) { TAB = tab; render(); window.scrollTo(0, 0); }
+
+function render() {
+  renderNav();
+  const me = userBy(ME);
+  let html = "";
+  if (TAB === "dash")     html = viewDash(me);
+  if (TAB === "log")      html = viewLog(me);
+  if (TAB === "mine")     html = viewMine(me);
+  if (TAB === "numbers")  html = viewNumbers(me);
+  if (TAB === "people")   html = viewPeople(me);
+  if (TAB === "projects") html = viewProjects(me);
+  if (TAB === "acts")     html = viewActs(me);
+  if (TAB === "backup")   html = viewBackup(me);
+  document.getElementById("view").innerHTML = html;
+  const d = document.getElementById("f_date");
+  if (d && !d.value) d.value = todayISO();
+}
+
+/* ----------------------------------------------------------- aggregates -- */
+
+function scoped(me, o) {
+  o = o || {};
+  let out = DB.entries.slice();
+  if (me.role !== "admin") out = out.filter(e => e.user === me.username);
+  if (o.start)   out = out.filter(e => e.date >= o.start);
+  if (o.end)     out = out.filter(e => e.date <= o.end);
+  if (o.user)    out = out.filter(e => e.user === o.user);
+  if (o.project) out = out.filter(e => e.project === o.project);
+  return out;
+}
+
+function sumBy(rows, fn) {
+  const m = new Map();
+  rows.forEach(function (r) {
+    const k = fn(r);
+    if (k == null) return;
+    m.set(k, (m.get(k) || 0) + Number(r.hours));
+  });
+  return m;
+}
+
+function projectTotal(code) {
+  return DB.entries.filter(e => e.project === code)
+    .reduce((a, e) => a + Number(e.hours), 0);
+}
+function userTotal(un) {
+  return DB.entries.filter(e => e.user === un)
+    .reduce((a, e) => a + Number(e.hours), 0);
+}
+
+function stat(k, v) {
+  return "<div class=\"stat\"><div class=\"k\">" + esc(k) +
+         "</div><div class=\"v\">" + esc(v) + "</div></div>";
+}
+
+/* Table helper: rows are {label, sub, hours}. */
+function tableCard(title, rows, grand, opts) {
+  opts = opts || {};
+  const peak = rows.length ? rows[0].hours : 0;
+  const total = rows.reduce((a, r) => a + r.hours, 0);
+  let h = "<div class=\"card\"><div class=\"inline\" " +
+    "style=\"justify-content:space-between\"><h2 style=\"margin:0\">" +
+    esc(title) + "</h2><div><span class=\"pill\">" + n2(total) +
+    " h</span> <span class=\"help\">" + rows.length + " row(s)</span></div></div>";
+  h += "<div class=\"tablewrap\"><table style=\"margin-top:12px\"><thead><tr>" +
+       "<th>#</th><th>" + esc(opts.head || "Item") +
+       "</th><th class=\"num\">Hours</th><th class=\"num\">% of all</th>" +
+       "<th style=\"width:150px\">Share</th></tr></thead><tbody>";
+  rows.forEach(function (r, i) {
+    const pct = grand ? (r.hours / grand * 100).toFixed(1) : "0.0";
+    const w = peak ? Math.round(r.hours / peak * 100) : 0;
+    h += "<tr><td><span class=\"rank\">" + (i + 1) + "</span></td><td><b>" +
+         esc(r.label) + "</b>" +
+         (r.sub ? "<br><span class=\"help\">" + esc(r.sub) + "</span>" : "") +
+         "</td><td class=\"num\"><b>" + n2(r.hours) +
+         "</b></td><td class=\"num\">" + pct + "%</td>" +
+         "<td><div class=\"bar-wrap\"><div class=\"bar\" style=\"width:" + w +
+         "%\"></div></div></td></tr>";
+  });
+  h += "</tbody></table></div>";
+  if (opts.note) h += "<p class=\"help\">" + esc(opts.note) + "</p>";
+  return h + "</div>";
+}
+
+/* ------------------------------------------------------------ dashboard -- */
+
+function viewDash(me) {
+  const t = todayISO();
+  const wkStart = addDays(t, -6);
+  const moStart = t.slice(0, 8) + "01";
+  const mine = DB.entries.filter(e => e.user === me.username);
+  const myWeek = mine.filter(e => e.date >= wkStart)
+    .reduce((a, e) => a + e.hours, 0);
+  const myMonth = mine.filter(e => e.date >= moStart)
+    .reduce((a, e) => a + e.hours, 0);
+  const myToday = mine.filter(e => e.date === t)
+    .reduce((a, e) => a + e.hours, 0);
+  const active = DB.projects.filter(p => p.active).length;
+
+  let h = "<h1>Hello, " + esc(me.name.split(" ")[0]) + "</h1>";
+  h += "<p class=\"sub\">" + weekday(t) + " · where the time is going.</p>";
+  h += "<div class=\"grid g4\" style=\"margin-bottom:22px\">" +
+       stat("My hours this week", fmtH(myWeek)) +
+       stat("My hours this month", fmtH(myMonth)) +
+       stat("Hours logged today", fmtH(myToday)) +
+       stat("Active projects", active) + "</div>";
+
+  const pt = sumBy(DB.entries, e => e.project);
+  const projRows = DB.projects.map(function (p) {
+    return {label: p.code, sub: p.name, hours: pt.get(p.code) || 0};
+  }).sort((a, b) => b.hours - a.hours);
+
+  const recent = DB.entries.filter(e => e.date >= moStart);
+  const ut = sumBy(recent, e => e.user);
+  const userRows = DB.users.map(function (u) {
+    return {label: u.name, hours: ut.get(u.username) || 0};
+  }).sort((a, b) => b.hours - a.hours);
+
+  h += "<div class=\"grid g2\">";
+  h += tableCard("Project totals (all recorded time)", projRows,
+                 projRows.reduce((a, r) => a + r.hours, 0), {head: "Project"});
+  h += tableCard("Top contributors this month", userRows,
+                 userRows.reduce((a, r) => a + r.hours, 0), {head: "Person"});
+  h += "</div>";
+
+  const myRecent = mine.slice().sort((a, b) =>
+    b.date.localeCompare(a.date) || b.id - a.id).slice(0, 10);
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">My last 10 entries</h2>";
+  if (!myRecent.length) {
+    h += "<p class=\"empty\">Nothing logged yet. Open <b>Log Time</b> to add " +
+         "your first entry.</p>";
+  } else {
+    h += "<div class=\"tablewrap\"><table><thead><tr><th>Date</th>" +
+         "<th>Project</th><th>Activity</th><th class=\"num\">Hours</th>" +
+         "<th>Note</th></tr></thead><tbody>";
+    myRecent.forEach(function (e) {
+      h += "<tr><td>" + weekday(e.date) + "</td><td>" + esc(e.project) +
+           "</td><td><span class=\"pill\">" + esc(e.activity) +
+           "</span></td><td class=\"num\">" + n2(e.hours) +
+           "</td><td class=\"help\">" + esc(e.note || "—") + "</td></tr>";
+    });
+    h += "</tbody></table></div>";
+  }
+  return h + "</div>";
+}
+
+/* -------------------------------------------------------------- log time -- */
+
+function viewLog(me) {
+  const t = todayISO();
+  const todays = DB.entries.filter(e => e.user === me.username && e.date === t);
+  const dayTotal = todays.reduce((a, e) => a + e.hours, 0);
+
+  let h = "<h1>Log time</h1>";
+  h += "<p class=\"sub\">One entry per project and activity. Split a day " +
+       "across projects by saving one entry, then adding the next.</p>";
+  h += "<div class=\"grid g2\">";
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">New entry</h2>";
+
+  h += "<div class=\"row c2\"><div><label for=\"f_date\">Date</label>" +
+       "<input id=\"f_date\" type=\"date\" value=\"" + t + "\"></div>" +
+       "<div><label for=\"f_hours\">Hours</label>" +
+       "<input id=\"f_hours\" type=\"number\" step=\"0.25\" min=\"0.25\" " +
+       "max=\"24\" value=\"8\"><div class=\"help\">Decimals fine: " +
+       "3.5 = 3 h 30 m</div></div></div>";
+
+  h += "<div class=\"row c2\" style=\"margin-top:14px\">" +
+       "<div><label for=\"f_proj\">Project</label><select id=\"f_proj\">";
+  DB.projects.filter(p => p.active).forEach(function (p) {
+    h += "<option value=\"" + esc(p.code) + "\">" + esc(p.code) + " · " +
+         esc(p.name) + "</option>";
+  });
+  h += "</select></div><div><label for=\"f_act\">Activity</label>" +
+       "<select id=\"f_act\">";
+  DB.activities.forEach(function (a) {
+    h += "<option value=\"" + esc(a.name) + "\">" + esc(a.name) + "</option>";
+  });
+  h += "</select></div></div>";
+
+  h += "<div style=\"margin-top:14px\"><label for=\"f_note\">What did you " +
+       "work on?</label><textarea id=\"f_note\" rows=\"3\" placeholder=\"" +
+       "e.g. Drew I/O list for conveyor line 2\"></textarea></div>";
+
+  if (me.role === "admin") {
+    h += "<div style=\"margin-top:14px\"><label for=\"f_user\">Person</label>" +
+         "<select id=\"f_user\">";
+    DB.users.forEach(function (u) {
+      h += "<option value=\"" + esc(u.username) + "\"" +
+           (u.username === me.username ? " selected" : "") + ">" +
+           esc(u.name) + (u.username === me.username ? " (me)" : "") +
+           "</option>";
+    });
+    h += "</select><div class=\"help\">As admin you can log on behalf of " +
+         "anyone.</div></div>";
+  }
+
+  h += "<div style=\"margin-top:18px\"><button class=\"btn\" " +
+       "onclick=\"saveEntry()\">Save entry</button></div></div>";
+
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">My entries today</h2>";
+  if (!todays.length) {
+    h += "<p class=\"empty\">No entries for today yet.</p>";
+  } else {
+    h += "<div class=\"tablewrap\"><table><thead><tr><th>Project</th>" +
+         "<th>Activity</th><th class=\"num\">Hours</th><th></th></tr>" +
+         "</thead><tbody>";
+    todays.forEach(function (e) {
+      h += "<tr><td>" + esc(e.project) + "</td><td><span class=\"pill\">" +
+           esc(e.activity) + "</span></td><td class=\"num\">" + n2(e.hours) +
+           "</td><td><button class=\"btn danger sm\" onclick=\"delEntry(" +
+           e.id + ")\">Del</button></td></tr>";
+    });
+    h += "<tr><td colspan=\"2\" style=\"text-align:right\"><b>Total today" +
+         "</b></td><td class=\"num\"><b>" + n2(dayTotal) +
+         "</b></td><td></td></tr></tbody></table></div>";
+  }
+  h += "<hr class=\"sep\"><p class=\"help\">A day can hold several entries; " +
+       "going past 24 h warns you but still saves, so corrections are easy." +
+       "</p></div></div>";
+  return h;
+}
+
+function saveEntry() {
+  const me = userBy(ME);
+  const date = document.getElementById("f_date").value;
+  const hours = parseFloat(document.getElementById("f_hours").value);
+  const project = document.getElementById("f_proj").value;
+  const activity = document.getElementById("f_act").value;
+  const note = document.getElementById("f_note").value.trim();
+  const el = document.getElementById("f_user");
+  const uname = el ? el.value : me.username;
+
+  if (!date) { flash("Pick a date.", "err"); return; }
+  if (!(hours > 0) || hours > 24) {
+    flash("Hours must be more than 0 and no more than 24.", "err"); return;
+  }
+  const prior = DB.entries.filter(e => e.user === uname && e.date === date)
+    .reduce((a, e) => a + e.hours, 0);
+  DB.entries.push({id: DB.nextId++, user: uname, date: date,
+                   project: project, activity: activity, hours: hours,
+                   note: note});
+  save();
+  if (prior + hours > 24) {
+    flash("Saved — but that makes " + n2(prior + hours) + " h on " + date +
+          ". Please check.", "err");
+  } else {
+    flash("Saved " + hours + " h on " + date + ".");
+  }
+  render();
+}
+
+function delEntry(id) {
+  if (!confirm("Delete this entry?")) return;
+  DB.entries = DB.entries.filter(e => e.id !== id);
+  save();
+  flash("Entry deleted.");
+  render();
+}
+
+/* ------------------------------------------------------------ my entries -- */
+
+function viewMine(me) {
+  const start = addDays(todayISO(), -27);
+  const end = todayISO();
+  let h = "<h1>My entries</h1>";
+  h += "<p class=\"sub\" id=\"m_sub\">" + weekday(start) + " → " +
+       weekday(end) + " · <b>" + n2(0) + " h</b> total" +
+       (me.role === "admin" ? " · showing everyone" : "") + "</p>";
+  h += "<div class=\"card\" style=\"padding:14px 18px\"><div class=\"row c4\" " +
+       "style=\"align-items:end\"><div><label>From</label>" +
+       "<input id=\"m_start\" type=\"date\" value=\"" + start + "\"></div>" +
+       "<div><label>To</label><input id=\"m_end\" type=\"date\" value=\"" +
+       end + "\"></div><div><label>Project</label><select id=\"m_proj\">" +
+       "<option value=\"\">All projects</option>";
+  DB.projects.forEach(function (p) {
+    h += "<option value=\"" + esc(p.code) + "\">" + esc(p.code) + "</option>";
+  });
+  h += "</select></div><div><button class=\"btn\" onclick=\"applyMine()\">" +
+       "Filter</button></div></div></div><div id=\"m_body\"></div>";
+  return h;
+}
+
+function applyMine() {
+  const me = userBy(ME);
+  const s = document.getElementById("m_start").value;
+  const e = document.getElementById("m_end").value;
+  const p = document.getElementById("m_proj").value;
+  const rows = scoped(me, {start: s, end: e, project: p || undefined})
+    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  const total = rows.reduce((a, x) => a + x.hours, 0);
+
+  document.getElementById("m_sub").innerHTML =
+    weekday(s) + " → " + weekday(e) + " · <b>" + n2(total) + " h</b> total" +
+    (me.role === "admin" ? " · showing everyone" : "");
+
+  let h = "<div class=\"card\">";
+  if (!rows.length) {
+    h += "<p class=\"empty\">No entries in this range.</p>";
+  } else {
+    h += "<div class=\"tablewrap\"><table><thead><tr><th>Date</th>" +
+         "<th>Project</th><th>Activity</th><th class=\"num\">Hours</th>" +
+         "<th>Note</th>" + (me.role === "admin" ? "<th>Person</th>" : "") +
+         "<th></th></tr></thead><tbody>";
+    rows.forEach(function (x) {
+      const u = userBy(x.user);
+      const pr = projBy(x.project);
+      h += "<tr><td>" + weekday(x.date) + "</td><td><b>" + esc(x.project) +
+           "</b><br><span class=\"help\">" + esc(pr ? pr.name : "") +
+           "</span></td><td><span class=\"pill\">" + esc(x.activity) +
+           "</span></td><td class=\"num\">" + n2(x.hours) +
+           "</td><td class=\"help\">" + esc(x.note || "—") + "</td>" +
+           (me.role === "admin" ? "<td class=\"help\">" +
+            esc(u ? u.name : x.user) + "</td>" : "") +
+           "<td style=\"white-space:nowrap\"><button class=\"btn sec sm\" " +
+           "onclick=\"editEntry(" + x.id + ")\">Edit</button> " +
+           "<button class=\"btn danger sm\" onclick=\"delEntry(" + x.id +
+           ")\">Del</button></td></tr>";
+    });
+    h += "</tbody></table></div>";
+  }
+  document.getElementById("m_body").innerHTML = h + "</div>";
+}
+
+function editEntry(id) {
+  const e = DB.entries.find(x => x.id === id);
+  if (!e) return;
+  let opts = "";
+  DB.projects.forEach(function (p) {
+    opts += "<option value=\"" + esc(p.code) + "\"" +
+            (p.code === e.project ? " selected" : "") + ">" + esc(p.code) +
+            " · " + esc(p.name) + "</option>";
+  });
+  let optsA = "";
+  DB.activities.forEach(function (a) {
+    optsA += "<option value=\"" + esc(a.name) + "\"" +
+             (a.name === e.activity ? " selected" : "") + ">" + esc(a.name) +
+             "</option>";
+  });
+  const old = document.getElementById("editcard");
+  if (old) old.remove();
+  const h = "<div class=\"card\" id=\"editcard\"><h2 style=\"margin-top:0\">" +
+    "Edit entry #" + e.id + "</h2><div class=\"row c2\">" +
+    "<div><label>Date</label><input id=\"e_date\" type=\"date\" value=\"" +
+    e.date + "\"></div><div><label>Hours</label>" +
+    "<input id=\"e_hours\" type=\"number\" step=\"0.25\" min=\"0.25\" " +
+    "max=\"24\" value=\"" + e.hours + "\"></div></div>" +
+    "<div class=\"row c2\" style=\"margin-top:14px\">" +
+    "<div><label>Project</label><select id=\"e_proj\">" + opts +
+    "</select></div><div><label>Activity</label><select id=\"e_act\">" +
+    optsA + "</select></div></div>" +
+    "<div style=\"margin-top:14px\"><label>Note</label>" +
+    "<textarea id=\"e_note\" rows=\"3\">" + esc(e.note || "") +
+    "</textarea></div><div style=\"margin-top:18px\">" +
+    "<button class=\"btn\" onclick=\"saveEdit(" + id + ")\">Save changes" +
+    "</button> <button class=\"btn sec\" onclick=\"reloadMine()\">Cancel" +
+    "</button></div></div>";
+  document.getElementById("m_body").insertAdjacentHTML("beforeend", h);
+  document.getElementById("editcard").scrollIntoView({block: "nearest"});
+}
+
+function reloadMine() {
+  const me = userBy(ME);
+  if (TAB === "mine") applyMine();
+  else render();
+}
+
+function saveEdit(id) {
+  const e = DB.entries.find(x => x.id === id);
+  if (!e) return;
+  const date = document.getElementById("e_date").value;
+  const hours = parseFloat(document.getElementById("e_hours").value);
+  if (!date || !(hours > 0) || hours > 24) {
+    flash("Check the date and hours (0.25 to 24).", "err"); return;
+  }
+  e.date = date;
+  e.hours = hours;
+  e.project = document.getElementById("e_proj").value;
+  e.activity = document.getElementById("e_act").value;
+  e.note = document.getElementById("e_note").value.trim();
+  save();
+  flash("Entry updated.");
+  if (TAB === "mine") applyMine(); else render();
+}
+
+/* --------------------------------------------------------------- numbers -- */
+
+function viewNumbers(me) {
+  const start = addDays(todayISO(), -29);
+  const end = todayISO();
+  let h = "<h1>Who rendered the time</h1>";
+  h += "<p class=\"sub\">Hours per person, per project and per activity. " +
+       "Change the dates and run it again.</p>";
+  h += "<div class=\"card\" style=\"padding:14px 18px\"><div class=\"row c4\" " +
+       "style=\"align-items:end\"><div><label>From</label>" +
+       "<input id=\"n_start\" type=\"date\" value=\"" + start + "\"></div>" +
+       "<div><label>To</label><input id=\"n_end\" type=\"date\" value=\"" +
+       end + "\"></div><div><button class=\"btn\" onclick=\"runNumbers()\">" +
+       "Run numbers</button></div><div><button class=\"btn sec\" " +
+       "onclick=\"go('numbers')\">Reset (last 30 days)</button></div>" +
+       "</div></div><div id=\"nbody\"></div>";
+  return h;
+}
+
+function runNumbers() {
+  const s = document.getElementById("n_start").value;
+  const e = document.getElementById("n_end").value;
+  if (!s || !e) { flash("Pick both dates.", "err"); return; }
+  document.getElementById("nbody").innerHTML = numbersBody(s, e);
+}
+
+function numbersBody(s, e) {
+  const me = userBy(ME);
+  const rows = scoped(me, {start: s, end: e});
+  if (!rows.length) {
+    return "<div class=\"card\"><p class=\"empty\">No hours recorded between " +
+      s + " and " + e + ".</p></div>";
+  }
+  const grand = rows.reduce((a, x) => a + x.hours, 0);
+
+  const ut = sumBy(rows, x => x.user);
+  const usrRows = Array.from(ut.entries()).map(function (kv) {
+    const u = userBy(kv[0]);
+    return {label: u ? u.name : kv[0], sub: u ? u.username : "", hours: kv[1]};
+  }).sort((a, b) => b.hours - a.hours);
+
+  const pt = sumBy(rows, x => x.project);
+  const prjRows = Array.from(pt.entries()).map(function (kv) {
+    const p = projBy(kv[0]);
+    return {label: kv[0], sub: p ? p.name : "", hours: kv[1]};
+  }).sort((a, b) => b.hours - a.hours);
+
+  const pp = new Map();
+  rows.forEach(function (x) {
+    const k = x.project + "|" + x.user;
+    pp.set(k, (pp.get(k) || 0) + x.hours);
+  });
+  const ppRows = Array.from(pp.entries()).map(function (kv) {
+    const parts = kv[0].split("|");
+    const p = projBy(parts[0]);
+    const u = userBy(parts[1]);
+    return {label: parts[0] + " · " + (u ? u.name : parts[1]),
+            sub: (p ? p.name : "") + " — " + (u ? u.name : parts[1]),
+            hours: kv[1]};
+  }).sort((a, b) => a.label.localeCompare(b.label) || b.hours - a.hours);
+
+  const at = sumBy(rows, x => x.activity);
+  const actRows = Array.from(at.entries()).map(kv =>
+    ({label: kv[0], sub: "", hours: kv[1]})).sort((a, b) => b.hours - a.hours);
+
+  const dt = sumBy(rows, x => x.date);
+  const dayRows = Array.from(dt.entries()).map(kv =>
+    ({label: weekday(kv[0]), sub: kv[0], hours: kv[1]}))
+    .sort((a, b) => b.sub.localeCompare(a.sub));
+
+  let h = "";
+  h += tableCard("People · ranked by hours", usrRows, grand, {head: "Person"});
+  h += tableCard("Project totals", prjRows, grand, {head: "Project"});
+  h += tableCard("Person × project — who rendered the most", ppRows, grand,
+                 {head: "Person · project",
+                  note: "Each row is one person's total on one project — the " +
+                        "fastest way to see who put in the most time where."});
+  h += tableCard("Hours by activity", actRows, grand, {head: "Activity"});
+  h += tableCard("Hours by date", dayRows, grand, {head: "Date"});
+
+  const cost = usrRows.map(function (r) {
+    const u = DB.users.find(x => x.name === r.label);
+    const rate = u ? u.rate : 0;
+    return {name: r.label, hours: r.hours, rate: rate,
+            cost: r.hours * rate};
+  }).sort((a, b) => b.cost - a.cost);
+  const totalCost = cost.reduce((a, c) => a + c.cost, 0);
+
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">Labor cost</h2>" +
+    "<p class=\"help\" style=\"margin-top:0\">Hours × the hourly rate set " +
+    "per person. Edit rates on the People page.</p>" +
+    "<div class=\"tablewrap\"><table><thead><tr><th>Person</th>" +
+    "<th class=\"num\">Hours</th><th class=\"num\">Rate</th>" +
+    "<th class=\"num\">Labor cost</th></tr></thead><tbody>";
+  cost.forEach(function (c) {
+    h += "<tr><td>" + esc(c.name) + "</td><td class=\"num\">" + n2(c.hours) +
+         "</td><td class=\"num\">" + n2(c.rate) +
+         "</td><td class=\"num\"><b>" + n2(c.cost) + "</b></td></tr>";
+  });
+  h += "<tr><td><b>Total</b></td><td class=\"num\"><b>" + n2(grand) +
+       "</b></td><td></td><td class=\"num\"><b>" + n2(totalCost) +
+       "</b></td></tr></tbody></table></div></div>";
+  return h;
+}
+
+/* ---------------------------------------------------------------- people -- */
+
+function viewPeople(me) {
+  let h = "<h1>People</h1>";
+  h += "<p class=\"sub\">" + DB.users.length + " account(s). Staff sign in " +
+       "with these usernames and the password shown.</p>";
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">Add a person</h2>" +
+    "<div class=\"row c4\"><div><label>Username</label>" +
+    "<input id=\"u_un\"></div><div><label>Full name</label>" +
+    "<input id=\"u_name\"></div><div><label>Password</label>" +
+    "<input id=\"u_pw\" value=\"" + PW + "\"></div><div><label>Role</label>" +
+    "<select id=\"u_role\"><option value=\"worker\">Worker</option>" +
+    "<option value=\"admin\">Admin</option></select></div></div>" +
+    "<div class=\"row c2\" style=\"margin-top:14px\"><div>" +
+    "<label>Hourly rate</label><input id=\"u_rate\" type=\"number\" " +
+    "step=\"0.01\" min=\"0\" value=\"0\"></div><div><button class=\"btn\" " +
+    "onclick=\"addUser()\" style=\"align-self:end\">Add person</button>" +
+    "</div></div></div>";
+  h += "<div class=\"card\"><div class=\"tablewrap\"><table><thead><tr>" +
+       "<th>Username</th><th>Name</th><th>Role</th>" +
+       "<th class=\"num\">Rate</th><th class=\"num\">Hours</th>" +
+       "<th>Password</th><th></th></tr></thead><tbody>";
+  DB.users.forEach(function (u) {
+    const isMe = u.username === ME;
+    const n = DB.entries.filter(e => e.user === u.username).length;
+    h += "<tr><td><b>" + esc(u.username) + "</b>" +
+         (isMe ? " <span class=\"help\">(you)</span>" : "") + "</td><td>" +
+         esc(u.name) + "</td><td>" + (u.role === "admin"
+           ? "<span class=\"pill\">Admin</span>"
+           : "<span class=\"pill off\">Worker</span>") +
+         "</td><td class=\"num\">" + n2(u.rate) +
+         "</td><td class=\"num\">" + n2(userTotal(u.username)) +
+         "</td><td class=\"help\">" + esc(DB.passwords[u.username] || "") +
+         "</td><td style=\"white-space:nowrap\">" +
+         "<button class=\"btn sec sm\" onclick=\"editUser('" +
+         esc(u.username) + "')\">Edit</button> " +
+         (isMe
+           ? "<span class=\"help\">signed in</span>"
+           : "<button class=\"btn danger sm\" onclick=\"delUser('" +
+             esc(u.username) + "')\">Delete</button>") +
+         "</td></tr>";
+  });
+  return h + "</tbody></table></div></div>" +
+    "<div class=\"card\"><h2 style=\"margin-top:0\">Why a person cannot be " +
+    "deleted</h2><p class=\"help\" style=\"margin-top:0\">You cannot delete " +
+    "the account you are signed in as. If a person still has time entries " +
+    "logged, deleting them is blocked too — otherwise those hours would " +
+    "vanish from the Numbers report. Remove their entries first on the " +
+    "My Entries page (as admin it lists everyone), then delete the account." +
+    "</p></div>";
+}
+
+function addUser() {
+  const un = document.getElementById("u_un").value.trim().toLowerCase();
+  const nm = document.getElementById("u_name").value.trim();
+  const pw = document.getElementById("u_pw").value || PW;
+  const role = document.getElementById("u_role").value;
+  const rate = parseFloat(document.getElementById("u_rate").value) || 0;
+  if (!un || !nm) { flash("Username and name are required.", "err"); return; }
+  if (DB.users.some(u => u.username === un)) {
+    flash("That username is taken.", "err"); return;
+  }
+  DB.users.push({username: un, name: nm, role: role, rate: rate});
+  DB.passwords[un] = pw;
+  save();
+  flash(nm + " added.");
+  render();
+}
+
+function editUser(un) {
+  const u = DB.users.find(x => x.username === un);
+  if (!u) return;
+  const isMe = un === ME;
+
+  const nm = prompt("Full name:", u.name);
+  if (nm === null) return;
+  const rate = prompt("Hourly rate (number):", u.rate);
+  if (rate === null) return;
+
+  let role = u.role;
+  if (!isMe) {
+    const r = prompt("Role — type worker or admin:", u.role);
+    if (r === null) return;
+    role = (r.trim().toLowerCase() === "admin") ? "admin" : "worker";
+  }
+
+  const pw = prompt("Password (leave as is or type a new one):",
+                    DB.passwords[un] || PW);
+  if (pw === null) return;
+
+  u.name = nm.trim() || u.name;
+  u.rate = parseFloat(rate) || 0;
+  u.role = role;
+  if (pw.trim()) DB.passwords[un] = pw.trim();
+
+  if (isMe && u.role !== "admin") TAB = "dash";
+  save();
+  flash("Saved changes for " + u.name + ".");
+  render();
+}
+
+function delUser(un) {
+  const u = DB.users.find(x => x.username === un);
+  if (!u) return;
+  if (un === ME) {
+    flash("You cannot delete the account you are signed in as.", "err");
+    return;
+  }
+  const n = DB.entries.filter(e => e.user === un).length;
+  const admins = DB.users.filter(x => x.role === "admin").length;
+
+  if (n > 0) {
+    flash("Cannot delete " + u.name + " — " + n + " time entr" +
+          (n === 1 ? "y is" : "ies are") + " logged against this account. " +
+          "Delete those entries first on the My Entries page, then come back.",
+          "err");
+    return;
+  }
+  if (u.role === "admin" && admins <= 1) {
+    flash("Cannot delete the only admin account.", "err");
+    return;
+  }
+  if (!confirm("Delete " + u.name + " (" + un + ")? This cannot be undone.")) {
+    return;
+  }
+  DB.users = DB.users.filter(x => x.username !== un);
+  delete DB.passwords[un];
+  save();
+  flash(u.name + " deleted.");
+  render();
+}
+
+/* -------------------------------------------------------------- projects -- */
+
+function viewProjects(me) {
+  let h = "<h1>Projects</h1>";
+  h += "<p class=\"sub\">The parallel projects people log time against.</p>";
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">Add a project</h2>" +
+    "<div class=\"row c4\"><div><label>Code</label>" +
+    "<input id=\"p_code\" placeholder=\"PRJ-005\"></div>" +
+    "<div><label>Name</label><input id=\"p_name\"></div>" +
+    "<div><label>Client</label><input id=\"p_client\"></div>" +
+    "<div><button class=\"btn\" onclick=\"addProject()\" " +
+    "style=\"align-self:end\">Add</button></div></div></div>";
+  h += "<div class=\"card\"><div class=\"tablewrap\"><table><thead><tr>" +
+       "<th>Code</th><th>Name</th><th>Client</th>" +
+       "<th class=\"num\">Hours</th><th>Status</th><th></th></tr></thead>" +
+       "<tbody>";
+  DB.projects.forEach(function (p) {
+    const n = DB.entries.filter(e => e.project === p.code).length;
+    h += "<tr><td><b>" + esc(p.code) + "</b></td><td>" + esc(p.name) +
+         "</td><td class=\"help\">" + esc(p.client || "—") +
+         "</td><td class=\"num\">" + n2(projectTotal(p.code)) + "</td><td>" +
+         (p.active ? "<span class=\"pill ok\">Active</span>"
+                   : "<span class=\"pill off\">Closed</span>") +
+         "</td><td style=\"white-space:nowrap\">" +
+         "<button class=\"btn sec sm\" onclick=\"toggleProject('" +
+         esc(p.code) + "')\">" + (p.active ? "Close" : "Reopen") +
+         "</button> " +
+         (n > 0
+           ? "<span class=\"help\">" + n + " entr" + (n === 1 ? "y" : "ies") +
+             "</span>"
+           : "<button class=\"btn danger sm\" onclick=\"delProject('" +
+             esc(p.code) + "')\">Delete</button>") +
+         "</td></tr>";
+  });
+  return h + "</tbody></table></div></div>" +
+    "<div class=\"card\"><h2 style=\"margin-top:0\">Closing or deleting a " +
+    "project</h2><p class=\"help\" style=\"margin-top:0\"><b>Close</b> keeps " +
+    "the project and its history but takes it out of the Log Time picker — " +
+    "use this when a job ends. <b>Delete</b> removes the project for good, " +
+    "and is only offered while no time has been logged against it; otherwise " +
+    "those hours would vanish from the Numbers report. To remove a project " +
+    "that has entries, delete those entries first on My Entries.</p></div>";
+}
+
+function addProject() {
+  const code = document.getElementById("p_code").value.trim();
+  const name = document.getElementById("p_name").value.trim();
+  const client = document.getElementById("p_client").value.trim();
+  if (!code || !name) { flash("Code and name are required.", "err"); return; }
+  if (DB.projects.some(p => p.code === code)) {
+    flash("That project code already exists.", "err"); return;
+  }
+  DB.projects.push({id: "P" + (DB.projects.length + 1), code: code,
+                    name: name, client: client, active: true});
+  save();
+  flash("Project " + code + " added.");
+  render();
+}
+
+function toggleProject(code) {
+  const p = DB.projects.find(x => x.code === code);
+  if (!p) return;
+  p.active = !p.active;
+  save();
+  flash("Project " + code + (p.active ? " reopened." : " closed."));
+  render();
+}
+
+function delProject(code) {
+  const p = DB.projects.find(x => x.code === code);
+  if (!p) return;
+  const n = DB.entries.filter(e => e.project === code).length;
+
+  // Guard: hours logged against the project would vanish from every report.
+  if (n > 0) {
+    flash("Cannot delete " + code + " — " + n + " time entr" +
+          (n === 1 ? "y is" : "ies are") + " logged against it. Delete those " +
+          "entries first on the My Entries page, then come back.", "err");
+    return;
+  }
+  const lastActive = DB.projects.filter(x => x.active).length === 1;
+  if (p.active && lastActive) {
+    flash("Cannot delete the only active project — close or add another " +
+          "first.", "err");
+    return;
+  }
+  if (!confirm("Delete project " + code + " (" + p.name + ")? This cannot " +
+               "be undone.")) {
+    return;
+  }
+  DB.projects = DB.projects.filter(x => x.code !== code);
+  save();
+  flash("Project " + code + " deleted.");
+  render();
+}
+
+/* ------------------------------------------------------------ activities -- */
+
+function viewActs(me) {
+  let h = "<h1>Activities</h1>";
+  h += "<p class=\"sub\">The work types people pick on an entry — design, " +
+       "assembly, programming and so on.</p>";
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">Add an activity</h2>" +
+    "<div class=\"row c3\"><div><label>Name</label>" +
+    "<input id=\"a_name\" placeholder=\"e.g. Quality Control\"></div>" +
+    "<div><button class=\"btn\" onclick=\"addAct()\" " +
+    "style=\"align-self:end\">Add</button></div></div></div>";
+  h += "<div class=\"card\"><div class=\"tablewrap\"><table><thead><tr>" +
+       "<th>Activity</th><th class=\"num\">Entries</th>" +
+       "<th class=\"num\">Hours</th><th></th></tr></thead><tbody>";
+  DB.activities.forEach(function (a) {
+    const rows = DB.entries.filter(e => e.activity === a.name);
+    const hrs = rows.reduce((x, e) => x + Number(e.hours), 0);
+    h += "<tr><td><b>" + esc(a.name) + "</b></td><td class=\"num\">" +
+         rows.length + "</td><td class=\"num\">" + n2(hrs) + "</td><td>" +
+         (rows.length === 0
+           ? "<button class=\"btn danger sm\" onclick=\"delAct('" +
+             esc(a.name) + "')\">Remove</button>"
+           : "<span class=\"help\">in use</span>") + "</td></tr>";
+  });
+  return h + "</tbody></table></div></div>";
+}
+
+function addAct() {
+  const nm = document.getElementById("a_name").value.trim();
+  if (!nm) { flash("Activity name required.", "err"); return; }
+  if (DB.activities.some(a => a.name === nm)) {
+    flash("That activity already exists.", "err"); return;
+  }
+  DB.activities.push({id: "A" + (DB.activities.length + 1), name: nm});
+  save();
+  flash("Activity added.");
+  render();
+}
+
+function delAct(nm) {
+  if (!confirm("Remove activity '" + nm + "'?")) return;
+  DB.activities = DB.activities.filter(a => a.name !== nm);
+  save();
+  flash("Activity removed.");
+  render();
+}
+
+/* ---------------------------------------------------------------- backup -- */
+
+function viewBackup(me) {
+  const size = (JSON.stringify(DB).length / 1024).toFixed(1);
+  let h = "<h1>Backup &amp; data</h1>";
+  h += "<p class=\"sub\">" + DB.entries.length + " time entries · " +
+       DB.users.length + " people · " + DB.projects.length + " projects · " +
+       size + " KB stored in this browser.</p>";
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">Export</h2>" +
+    "<p>Download everything as a file you can keep or move to another " +
+    "computer. Keep a copy — clearing this browser's data wipes the app.</p>" +
+    "<div class=\"inline\"><button class=\"btn\" onclick=\"exportJSON()\">" +
+    "Download backup (.json)</button><button class=\"btn sec\" " +
+    "onclick=\"exportCSV()\">Download timesheet (CSV)</button></div></div>";
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">Restore</h2>" +
+    "<p>Load a backup file. This replaces everything currently stored.</p>" +
+    "<input type=\"file\" id=\"imp\" accept=\".json,application/json\">" +
+    "<div style=\"margin-top:14px\"><button class=\"btn\" " +
+    "onclick=\"importJSON()\">Restore from file</button></div></div>";
+  h += "<div class=\"card\"><h2 style=\"margin-top:0\">Reset</h2>" +
+    "<p>Wipe every entry and person and start again from the demo data.</p>" +
+    "<button class=\"btn danger\" onclick=\"resetAll()\">Reset all data" +
+    "</button></div>";
+  return h;
+}
+
+function download(name, text, mime) {
+  const blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+}
+
+function exportJSON() {
+  download("domeworks-backup-" + todayISO() + ".json",
+           JSON.stringify(DB, null, 2), "application/json");
+  flash("Backup downloaded.");
+}
+
+function exportCSV() {
+  const lines = ["date,person,project_code,project_name,activity,hours,note"];
+  DB.entries.slice().sort((a, b) => a.date.localeCompare(b.date))
+    .forEach(function (e) {
+      const u = userBy(e.user);
+      const p = projBy(e.project);
+      const cells = [e.date, u ? u.name : e.user, e.project,
+                     p ? p.name : "", e.activity, e.hours, e.note || ""];
+      lines.push(cells.map(function (c) {
+        const s = String(c);
+        return /[",\n]/.test(s) ? "\"" + s.replace(/"/g, "\"\"") + "\"" : s;
+      }).join(","));
+    });
+  download("domeworks-timesheet-" + todayISO() + ".csv", lines.join("\n"),
+           "text/csv;charset=utf-8");
+  flash("Timesheet downloaded.");
+}
+
+function importJSON() {
+  const f = document.getElementById("imp").files[0];
+  if (!f) { flash("Choose a file first.", "err"); return; }
+  const r = new FileReader();
+  r.onload = function () {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d.users || !d.entries || !d.projects) throw new Error("bad");
+      if (!d.passwords) {
+        d.passwords = {};
+        d.users.forEach(function (u) { d.passwords[u.username] = PW; });
+      }
+      if (!d.nextId) {
+        d.nextId = 1 + Math.max.apply(null,
+          d.entries.map(e => e.id).concat([0]));
+      }
+      DB = d;
+      save();
+      ME = null;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      document.getElementById("app").style.display = "none";
+      document.getElementById("login").style.display = "block";
+      flash("Backup restored. Please sign in again.");
+    } catch (e) {
+      flash("That file could not be read as a Domeworks backup.", "err");
+    }
+  };
+  r.readAsText(f);
+}
+
+function resetAll() {
+  if (!confirm("Delete all entries and people, and reload the demo data?")) {
+    return;
+  }
+  DB = freshDB();
+  save();
+  logout();
+}
+
+/* --------------------------------------------------------------- startup -- */
+
+function boot() {
+  DB = load();
+  if (!DB) { DB = freshDB(); save(); }
+
+  const list = DB.users.map(function (u) {
+    return u.username + (u.role === "admin" ? " (admin)" : "");
+  }).join(" · ");
+  document.getElementById("acclist").textContent = list;
+
+  let sess = null;
+  try { sess = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+  if (sess && DB.users.some(u => u.username === sess)) {
+    ME = sess;
+    showApp();
+  }
+}
+
+document.getElementById("lu").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") doLogin();
+});
+document.getElementById("lp").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") doLogin();
+});
+
+window.onerror = function (m) {
+  const n = document.getElementById("errnote");
+  if (n) { n.style.display = "block"; n.textContent = "Script error: " + m; }
+};
+
+boot();
+
+</script>
+</body>
+</html>
